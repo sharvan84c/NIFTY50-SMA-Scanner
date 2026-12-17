@@ -1,91 +1,314 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NIFTY 50 SMA Scanner — Phase 1</title>
+<title>NIFTY 50 SMA Scanner</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#9aabc2;--text:#eef4ff;--green:#20c997;--red:#ff6b7a;--blue:#79aaff}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101a2d);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:1100px;margin:auto;padding:24px 16px 48px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
-h1{font-size:clamp(23px,4vw,32px);margin:0}.sub{color:var(--muted);margin:6px 0 22px}.tag{border:1px solid var(--line);padding:6px 10px;border-radius:99px;color:#c7d8f4;font-size:12px}
+:root {
+  color-scheme: dark;
+  --bg:#0b1220; --panel:#121d30; --line:#26364f;
+  --muted:#9aabc2; --text:#eef4ff;
+  --green:#20c997; --red:#ff6b7a; --blue:#79aaff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:linear-gradient(145deg,#0b1220,#101a2d);
+  color:var(--text);
+  font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+main{max-width:1200px;margin:auto;padding:24px 16px 48px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(23px,4vw,32px);margin:0}
+h2{font-size:19px;margin:0 0 12px}
+.sub{color:var(--muted);margin:6px 0 22px}
+.tag{border:1px solid var(--line);padding:6px 10px;border-radius:99px;color:#c7d8f4;font-size:12px}
 .panel,.stat{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:16px;padding:16px}
-.upload{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.upload p{margin:0;color:var(--muted);flex:1;min-width:220px}
-input[type=file]{max-width:100%;color:var(--muted)}button{background:var(--blue);color:#081426;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.stat small{color:var(--muted)}.num{font-size:27px;font-weight:750;margin-top:4px}
-.grid{display:grid;grid-template-columns:1fr;gap:16px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-.signal{font-weight:800}.buy{color:var(--green)}.sell{color:var(--red)}.empty{text-align:center;color:var(--muted);padding:28px 12px}.notice{margin-top:14px;color:#e9c982;font-size:13px}.foot{color:var(--muted);font-size:12px;margin-top:18px}
-@media(max-width:560px){main{padding:18px 12px 36px}.stats{gap:8px}.stat{padding:12px}.num{font-size:22px}.panel{padding:13px}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.stat small{color:var(--muted)}
+.num{font-size:27px;font-weight:750;margin-top:4px}
+.green{color:var(--green)}
+.red{color:var(--red)}
+button{
+  background:var(--blue);color:#081426;border:0;border-radius:10px;
+  padding:10px 14px;font-weight:700;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:wait}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.signal{font-weight:800}
+.buy,.bullish{color:var(--green)}
+.sell,.bearish{color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:24px}
+.foot{color:var(--muted);font-size:12px;margin-top:16px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.section{margin-top:18px}
+@media(max-width:650px){
+  main{padding:18px 12px 36px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{padding:12px}
+  .num{font-size:23px}
+  .panel{padding:13px}
+}
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><h1>NIFTY 50 SMA Scanner</h1><span class="tag">PHASE 1 · CSV MODE</span></div>
-  <p class="sub">SMA 20 / SMA 100 crossover signal history dashboard</p>
+  <div class="top">
+    <h1>NIFTY 50 SMA Scanner</h1>
+    <span class="tag">GITHUB CSV MODE</span>
+  </div>
+
+  <p class="sub">SMA 20 / SMA 100 · 15-minute candle analysis</p>
+
   <section class="panel">
-    <div class="upload">
-      <p><strong>Load signal history</strong><br>Choose the <code>signal_history.csv</code> file created by scanner.py.</p>
-      <input id="file" type="file" accept=".csv,text/csv">
-      <button id="clear" type="button">Clear</button>
+    <div class="toolbar">
+      <div>
+        <strong>GitHub Data Connection</strong>
+        <div class="foot" id="status">Connecting to GitHub...</div>
+      </div>
+      <button id="refresh" type="button">Refresh Data</button>
     </div>
-    <div class="notice">This dashboard does not fetch live prices. Signals are only as current as the CSV you load. TEST data is synthetic, not real market data.</div>
-    <div id="status" class="foot">No file loaded yet.</div>
+    <div class="foot" id="updated">Last update: Not loaded</div>
   </section>
+
   <section class="stats">
-    <div class="stat"><small>Total signals</small><div class="num" id="total">—</div></div>
-    <div class="stat"><small>BUY signals</small><div class="num buy" id="buys">—</div></div>
-    <div class="stat"><small>SELL signals</small><div class="num sell" id="sells">—</div></div>
-  </section>
-  <section class="panel">
-    <div class="top"><h2 style="font-size:18px;margin:0">Signal history</h2><span class="tag" id="count">0 rows</span></div>
-    <div class="table-wrap">
-      <table><thead><tr><th>Date / Time</th><th>Symbol</th><th>Signal</th><th>Close</th><th>SMA 20</th><th>SMA 100</th></tr></thead>
-      <tbody id="rows"><tr><td colspan="6" class="empty">Upload signal_history.csv to view results.</td></tr></tbody></table>
+    <div class="stat">
+      <small>Total Stocks</small>
+      <div class="num" id="total">—</div>
+    </div>
+    <div class="stat">
+      <small>BULLISH</small>
+      <div class="num green" id="bullish">—</div>
+    </div>
+    <div class="stat">
+      <small>BEARISH</small>
+      <div class="num red" id="bearish">—</div>
+    </div>
+    <div class="stat">
+      <small>Total Crossovers</small>
+      <div class="num" id="signals">—</div>
     </div>
   </section>
-  <p class="foot">Educational/testing tool only. No order placement. Only completed candles should be supplied to the scanner.</p>
+
+  <section class="panel section">
+    <div class="toolbar">
+      <h2>Current Stock Status</h2>
+      <span class="tag" id="stockCount">0 stocks</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Symbol</th><th>Stock Code</th><th>Latest Candle</th>
+            <th>Close</th><th>SMA 20</th><th>SMA 100</th><th>Trend</th>
+          </tr>
+        </thead>
+        <tbody id="stockRows">
+          <tr><td colspan="7" class="empty">Loading stock data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel section">
+    <div class="toolbar">
+      <h2>Crossover History</h2>
+      <span class="tag" id="historyCount">0 signals</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date / Time</th><th>Symbol</th><th>Stock Code</th>
+            <th>Close</th><th>SMA 20</th><th>SMA 100</th><th>Signal</th>
+          </tr>
+        </thead>
+        <tbody id="historyRows">
+          <tr><td colspan="7" class="empty">Loading crossover history...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="foot">
+    Educational/testing tool only. No order placement.
+    Data is based on the latest uploaded historical candle reports,
+    not a live market feed.
+  </p>
 </main>
+
 <script>
-const fileInput=document.getElementById('file');
-const rowsEl=document.getElementById('rows');
-const statusEl=document.getElementById('status');
-function parseCSV(text){
-  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
-  if(lines.length<1) return [];
-  const headers=lines.shift().split(',').map(x=>x.trim());
-  const required=['Date','Symbol','Signal','Close','SMA_20','SMA_100'];
-  if(!required.every(h=>headers.includes(h))) throw new Error('CSV headers do not match signal_history.csv.');
-  return lines.filter(Boolean).map(line=>{
-    const cells=line.split(',');
-    const obj={}; headers.forEach((h,i)=>obj[h]=(cells[i]||'').trim()); return obj;
+const STATUS_FILE = "./nifty50_current_status.csv";
+const HISTORY_FILE = "./nifty50_crossover_history.csv";
+
+function parseCSV(text) {
+  const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+  if (!lines[0]) return [];
+
+  function splitLine(line) {
+    const result = [];
+    let value = "";
+    let quoted = false;
+
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+
+      if (ch === '"') {
+        if (quoted && line[i + 1] === '"') {
+          value += '"';
+          i++;
+        } else {
+          quoted = !quoted;
+        }
+      } else if (ch === "," && !quoted) {
+        result.push(value.trim());
+        value = "";
+      } else {
+        value += ch;
+      }
+    }
+
+    result.push(value.trim());
+    return result;
+  }
+
+  const headers = splitLine(lines.shift());
+
+  return lines.filter(line => line.trim()).map(line => {
+    const cells = splitLine(line);
+    const obj = {};
+    headers.forEach((header, i) => {
+      obj[header] = cells[i] || "";
+    });
+    return obj;
   });
 }
-function show(data,name){
-  const buys=data.filter(x=>x.Signal.toUpperCase()==='BUY').length;
-  const sells=data.filter(x=>x.Signal.toUpperCase()==='SELL').length;
-  document.getElementById('total').textContent=data.length;
-  document.getElementById('buys').textContent=buys;
-  document.getElementById('sells').textContent=sells;
-  document.getElementById('count').textContent=data.length+' rows';
-  rowsEl.innerHTML='';
-  if(!data.length){rowsEl.innerHTML='<tr><td colspan="6" class="empty">No crossover signals in this file.</td></tr>';}
-  [...data].reverse().forEach(item=>{
-    const tr=document.createElement('tr');
-    [item.Date,item.Symbol,item.Signal,item.Close,item.SMA_20,item.SMA_100].forEach((value,index)=>{
-      const td=document.createElement('td'); td.textContent=value;
-      if(index===2){td.className='signal '+(value.toUpperCase()==='BUY'?'buy':value.toUpperCase()==='SELL'?'sell':'');}
-      tr.appendChild(td);
-    }); rowsEl.appendChild(tr);
+
+async function fetchCSV(url) {
+  const response = await fetch(url + "?t=" + Date.now(), {
+    cache: "no-store"
   });
-  statusEl.textContent='Loaded '+name+' · '+data.length+' signal row(s).';
+
+  if (!response.ok) {
+    throw new Error("Could not load " + url + " (" + response.status + ")");
+  }
+
+  return parseCSV(await response.text());
 }
-fileInput.addEventListener('change',async()=>{
-  const file=fileInput.files&&fileInput.files[0]; if(!file)return;
-  try{show(parseCSV(await file.text()),file.name);}catch(e){statusEl.textContent='Could not load file: '+e.message;}
-});
-document.getElementById('clear').addEventListener('click',()=>{
-  fileInput.value='';document.getElementById('total').textContent='—';document.getElementById('buys').textContent='—';document.getElementById('sells').textContent='—';document.getElementById('count').textContent='0 rows';rowsEl.innerHTML='<tr><td colspan="6" class="empty">Upload signal_history.csv to view results.</td></tr>';statusEl.textContent='No file loaded yet.';
-});
+
+function addCell(row, value, className = "") {
+  const td = document.createElement("td");
+  td.textContent = value ?? "";
+  if (className) td.className = className;
+  row.appendChild(td);
+}
+
+function showStocks(data) {
+  const tbody = document.getElementById("stockRows");
+  tbody.innerHTML = "";
+
+  let bullish = 0;
+  let bearish = 0;
+
+  data.forEach(item => {
+    const trend = (item.Trend || "").toUpperCase();
+
+    if (trend === "BULLISH") bullish++;
+    if (trend === "BEARISH") bearish++;
+
+    const tr = document.createElement("tr");
+    addCell(tr, item.Symbol);
+    addCell(tr, item.StockCode);
+    addCell(tr, item.LatestCandle);
+    addCell(tr, item.Close);
+    addCell(tr, item.SMA20);
+    addCell(tr, item.SMA100);
+    addCell(tr, trend, trend === "BULLISH" ? "signal bullish" :
+      trend === "BEARISH" ? "signal bearish" : "");
+
+    tbody.appendChild(tr);
+  });
+
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">No stock data found.</td></tr>';
+  }
+
+  document.getElementById("total").textContent = data.length;
+  document.getElementById("bullish").textContent = bullish;
+  document.getElementById("bearish").textContent = bearish;
+  document.getElementById("stockCount").textContent = data.length + " stocks";
+}
+
+function showHistory(data) {
+  const tbody = document.getElementById("historyRows");
+  tbody.innerHTML = "";
+
+  [...data].reverse().forEach(item => {
+    const signal = (item.Signal || "").toUpperCase();
+    const tr = document.createElement("tr");
+
+    addCell(tr, item.DateTime);
+    addCell(tr, item.Symbol);
+    addCell(tr, item.StockCode);
+    addCell(tr, item.Close);
+    addCell(tr, item.SMA20);
+    addCell(tr, item.SMA100);
+    addCell(tr, signal, "signal " + signal.toLowerCase());
+
+    tbody.appendChild(tr);
+  });
+
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">No crossover signals found.</td></tr>';
+  }
+
+  document.getElementById("signals").textContent = data.length;
+  document.getElementById("historyCount").textContent = data.length + " signals";
+}
+
+async function loadData() {
+  const button = document.getElementById("refresh");
+  const status = document.getElementById("status");
+
+  button.disabled = true;
+  status.textContent = "Loading reports from GitHub...";
+
+  try {
+    const [stocks, history] = await Promise.all([
+      fetchCSV(STATUS_FILE),
+      fetchCSV(HISTORY_FILE)
+    ]);
+
+    const stockHeaders = ["Symbol","StockCode","LatestCandle","Close","SMA20","SMA100","Trend"];
+    const historyHeaders = ["Symbol","StockCode","DateTime","Close","SMA20","SMA100","Signal"];
+
+    if (stocks.length && !stockHeaders.every(h => h in stocks[0])) {
+      throw new Error("Current status CSV headers do not match.");
+    }
+
+    if (history.length && !historyHeaders.every(h => h in history[0])) {
+      throw new Error("Crossover history CSV headers do not match.");
+    }
+
+    showStocks(stocks);
+    showHistory(history);
+
+    status.textContent = "Connected · Both GitHub reports loaded successfully.";
+    document.getElementById("updated").textContent =
+      "Dashboard refreshed: " + new Date().toLocaleString();
+  } catch (error) {
+    status.textContent = "Data loading failed: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+document.getElementById("refresh").addEventListener("click", loadData);
+loadData();
 </script>
 </body>
 </html>
