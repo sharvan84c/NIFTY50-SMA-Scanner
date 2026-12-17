@@ -7,11 +7,62 @@ import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
+
+    private final String[][] stocks = {
+        {"Adani Enterprises", "ADANIENT"},
+        {"Adani Ports", "ADANIPORTS"},
+        {"Apollo Hospitals", "APOLLOHOSP"},
+        {"Asian Paints", "ASIANPAINT"},
+        {"Axis Bank", "AXISBANK"},
+        {"Bajaj Auto", "BAJAJ-AUTO"},
+        {"Bajaj Finance", "BAJFINANCE"},
+        {"Bajaj Finserv", "BAJAJFINSV"},
+        {"Bharat Electronics", "BEL"},
+        {"Bharti Airtel", "BHARTIARTL"},
+        {"BSE", "BSE"},
+        {"Cipla", "CIPLA"},
+        {"Coal India", "COALINDIA"},
+        {"Dr. Reddy's Laboratories", "DRREDDY"},
+        {"Eicher Motors", "EICHERMOT"},
+        {"Eternal", "ETERNAL"},
+        {"Grasim Industries", "GRASIM"},
+        {"HCL Technologies", "HCLTECH"},
+        {"HDFC Bank", "HDFCBANK"},
+        {"HDFC Life", "HDFCLIFE"},
+        {"Hindalco Industries", "HINDALCO"},
+        {"Hindustan Unilever", "HINDUNILVR"},
+        {"ICICI Bank", "ICICIBANK"},
+        {"ITC", "ITC"},
+        {"Infosys", "INFY"},
+        {"InterGlobe Aviation", "INDIGO"},
+        {"JSW Steel", "JSWSTEEL"},
+        {"Jio Financial Services", "JIOFIN"},
+        {"Kotak Mahindra Bank", "KOTAKBANK"},
+        {"Larsen & Toubro", "LT"},
+        {"Mahindra & Mahindra", "M&M"},
+        {"Maruti Suzuki", "MARUTI"},
+        {"Max Healthcare", "MAXHEALTH"},
+        {"NTPC", "NTPC"},
+        {"Nestle India", "NESTLEIND"},
+        {"ONGC", "ONGC"},
+        {"Power Grid", "POWERGRID"},
+        {"Reliance Industries", "RELIANCE"},
+        {"SBI Life Insurance", "SBILIFE"},
+        {"Shriram Finance", "SHRIRAMFIN"},
+        {"State Bank of India", "SBIN"},
+        {"Sun Pharmaceutical", "SUNPHARMA"},
+        {"Tata Consultancy Services", "TCS"},
+        {"Tata Consumer Products", "TATACONSUM"},
+        {"Tata Motors Passenger Vehicles", "TMPV"},
+        {"Tata Steel", "TATASTEEL"},
+        {"Tech Mahindra", "TECHM"},
+        {"Titan Company", "TITAN"},
+        {"Trent", "TRENT"},
+        {"UltraTech Cement", "ULTRACEMCO"}
+    };
 
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
@@ -29,67 +80,50 @@ public class MainActivity extends Activity {
     private void addCard(LinearLayout page, String heading, String detail) {
         TextView card = makeText(heading + "\n" + detail, 16, true);
         card.setTextColor(0xFF172033);
-        card.setPadding(dp(16), dp(16), dp(16), dp(16));
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
         card.setBackgroundColor(0xFFF0F4FA);
         page.addView(card);
     }
 
-    // SMA = average of the latest N completed candle closing prices.
-    private double sma(List<Double> closes, int endExclusive, int period) {
-        if (endExclusive < period) return Double.NaN;
-        double total = 0;
-        for (int i = endExclusive - period; i < endExclusive; i++) {
-            total += closes.get(i);
-        }
-        return total / period;
+    private void addSpace(LinearLayout parent, int heightDp) {
+        TextView space = new TextView(this);
+        parent.addView(space, new LinearLayout.LayoutParams(1, dp(heightDp)));
     }
 
-    // Clearly labelled local TEST data. This is not a market-data feed.
-    private List<Double> makeTestCloses() {
-        List<Double> closes = new ArrayList<>();
-        for (int i = 0; i < 180; i++) {
-            double trend;
-            if (i < 90) {
-                trend = 2500.0 - (i * 0.85);
-            } else {
-                trend = 2500.0 - (90 * 0.85) + ((i - 90) * 1.65);
-            }
-            double smallWave = 3.0 * Math.sin(i * 0.37);
-            closes.add(trend + smallWave);
-        }
-        return closes;
+    private void addStockRow(LinearLayout list, int number, String name, String symbol) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(dp(14), dp(10), dp(14), dp(10));
+        row.setBackgroundColor(number % 2 == 0 ? 0xFFF5F7FA : 0xFFFFFFFF);
+
+        TextView stockName = makeText(number + ". " + name, 15, true);
+        row.addView(stockName);
+
+        TextView details = makeText(symbol + "     •     WAITING FOR DATA", 12, false);
+        details.setTextColor(0xFF667085);
+        details.setPadding(0, dp(3), 0, 0);
+        row.addView(details);
+
+        list.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        ViewDivider divider = new ViewDivider(this);
+        list.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
     }
 
-    private String findLatestSignal(List<Double> closes) {
-        String latest = "No crossover found in test candles";
-        for (int end = 101; end <= closes.size(); end++) {
-            double previous20 = sma(closes, end - 1, 20);
-            double previous100 = sma(closes, end - 1, 100);
-            double current20 = sma(closes, end, 20);
-            double current100 = sma(closes, end, 100);
-
-            if (previous20 <= previous100 && current20 > current100) {
-                latest = "BUY • TEST candle " + end;
-            } else if (previous20 >= previous100 && current20 < current100) {
-                latest = "SELL • TEST candle " + end;
-            }
+    private class ViewDivider extends android.view.View {
+        ViewDivider(Activity activity) {
+            super(activity);
+            setBackgroundColor(0xFFE5EAF0);
         }
-        return latest;
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        List<Double> closes = makeTestCloses();
-        double lastSma20 = sma(closes, closes.size(), 20);
-        double lastSma100 = sma(closes, closes.size(), 100);
-        String latestSignal = findLatestSignal(closes);
-
         ScrollView scroll = new ScrollView(this);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(20), dp(28), dp(20), dp(24));
+        page.setPadding(dp(18), dp(24), dp(18), dp(24));
         page.setBackgroundColor(0xFFFFFFFF);
         scroll.addView(page);
 
@@ -98,41 +132,45 @@ public class MainActivity extends Activity {
         page.addView(title);
 
         TextView subtitle = makeText("SMA Crossover Scanner", 18, true);
-        subtitle.setPadding(0, dp(4), 0, dp(20));
+        subtitle.setPadding(0, dp(4), 0, dp(18));
         page.addView(subtitle);
 
+        addCard(page, "PHASE 3 • STOCK WATCHLIST", "50 NIFTY 50 constituents");
+        addSpace(page, 10);
         addCard(page, "STRATEGY", "15-minute candles  •  SMA 20 / SMA 100");
-        addSpace(page, 12);
-        addCard(page, "DATA STATUS", "TEST DATA ONLY • Not connected to market");
-        addSpace(page, 12);
-        addCard(page, "CANDLES PROCESSED", String.valueOf(closes.size()));
-        addSpace(page, 12);
-        addCard(page, "LATEST SMA 20", String.format(Locale.US, "%.2f", lastSma20));
-        addSpace(page, 12);
-        addCard(page, "LATEST SMA 100", String.format(Locale.US, "%.2f", lastSma100));
-        addSpace(page, 12);
-        addCard(page, "LATEST CROSSOVER", latestSignal);
+        addSpace(page, 10);
+        addCard(page, "DATA STATUS", "NOT CONNECTED • Waiting for market-data integration");
+        addSpace(page, 10);
+        addCard(page, "SCANNER STATUS", "0 scanned • 50 waiting for data");
+        addSpace(page, 16);
+
+        TextView listTitle = makeText("NIFTY 50 STOCKS", 18, true);
+        listTitle.setPadding(0, 0, 0, dp(8));
+        page.addView(listTitle);
+
+        LinearLayout stockList = new LinearLayout(this);
+        stockList.setOrientation(LinearLayout.VERTICAL);
+        stockList.setBackgroundColor(0xFFFFFFFF);
+        page.addView(stockList);
+
+        for (int i = 0; i < stocks.length; i++) {
+            addStockRow(stockList, i + 1, stocks[i][0], stocks[i][1]);
+        }
 
         TextView note = makeText(
-                "SMA calculation engine test is running on generated sample closing prices. These are not live NIFTY 50 prices. Signals are for software testing only. No trades or orders are placed.",
-                14, false);
+            "This phase adds the 50-stock watchlist only. No live prices or 15-minute candles are being received yet, so BUY/SELL signals are not calculated for these stocks. The earlier SMA engine test used generated sample data only. No trades or orders are placed.",
+            13, false);
         note.setTextColor(0xFF596579);
-        note.setPadding(0, dp(20), 0, 0);
+        note.setPadding(0, dp(18), 0, 0);
         page.addView(note);
 
-        TextView footer = makeText("Version 1.1 • Phase 2: SMA engine test", 12, false);
+        TextView footer = makeText("Version 1.2 • Phase 3: NIFTY 50 watchlist", 12, false);
         footer.setTextColor(0xFF7B8494);
         footer.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams footerParams =
-                new LinearLayout.LayoutParams(-1, -2);
-        footerParams.topMargin = dp(24);
+        LinearLayout.LayoutParams footerParams = new LinearLayout.LayoutParams(-1, -2);
+        footerParams.topMargin = dp(22);
         page.addView(footer, footerParams);
 
         setContentView(scroll);
-    }
-
-    private void addSpace(LinearLayout parent, int heightDp) {
-        TextView space = new TextView(this);
-        parent.addView(space, new LinearLayout.LayoutParams(1, dp(heightDp)));
     }
 }
